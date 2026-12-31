@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selamat Tahun Baru, Tata</title>
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<canvas id="api" aria-hidden="true"></canvas>
+<div id="hiasan" aria-hidden="true"></div>
+<button id="bgm-toggle" class="bgm-toggle" type="button" aria-pressed="false">Musik: Mati</button>
+<svg width="0" height="0" aria-hidden="true">
+<symbol id="d0" viewBox="0 0 120 120"><path d="M60 102C10 70 12 30 36 26q18-2 24 18 8-24 30-17c28 12 14 50-30 75z"/><path d="M8 20l12 9M108 16 96 28M112 70l-12-2"/></symbol>
+<symbol id="d1" viewBox="0 0 120 120"><path d="M60 10l13 33 35 3-27 22 9 36-30-20-31 21 10-37-28-23 36-2z"/></symbol>
+<symbol id="d2" viewBox="0 0 120 120"><path d="M45 88V25l55-12v62"/><ellipse cx="31" cy="90" rx="15" ry="11"/><ellipse cx="86" cy="77" rx="15" ry="11"/></symbol>
+</svg>
+<div class="rumbai" aria-hidden="true"></div>
+<main>
+<section>
+  <div class="kelinci" aria-hidden="true"><i></i><i></i><div class="muka"><b></b><b></b><u></u></div></div>
+{% if not terbuka %}
+  <h1>Psst, ada kiriman buat kamu</h1>
+  <p id="hitung"></p>
+  <form method="post">
+    <label for="kata">Kata sandinya: nama kelompok yang bikin kita ketemu</label>
+    <input id="kata" name="kata" type="password" required>
+    <button>Buka kiriman</button>
+    {% if salah %}<p role="alert">Eits, bukan itu. Coba ingat lagi nama kelompoknya.</p>{% endif %}
+  </form>
+</section>
+{% else %}
+  <h1>Hai, {{ d.nama }}!</h1>
+  <p>Sebelum 2026 pamit, ada beberapa potongan hari yang nggak mau aku lupain.</p>
+  <p>Geser pelan-pelan, lalu klik bingkai fotonya buat baca ceritanya ↓</p>
+</section>
+<section class="album">
+  <h2>Arsip 2026 kita</h2>
+  {% for m in d.momen %}
+  <div class="baris">
+  <figure class="f{{ loop.index }} bingkai-cerita" role="button" tabindex="0" aria-expanded="false" data-cerita="{{ m.cerita }}">
+    <span class="stiker" aria-hidden="true">{{ m.stiker }}</span>
+    {% if m.file.endswith('.mp4') %}<video src="{{ url_for('foto', nama=m.file) }}" controls playsinline preload="metadata"></video>
+    {% else %}<img src="{{ url_for('foto', nama=m.file) }}" alt="{{ m.ket }}">{% endif %}
+    <figcaption><b>{{ loop.index }}. {{ m.judul }}</b>{{ m.ket }}<span class="petunjuk-klik">Klik bingkai buat buka cerita</span></figcaption>
+    <div class="panel-cerita" hidden></div>
+    <button type="button" class="cap-btn">Cap: Sensei Approved</button>
+  </figure>
+  <aside><p>{{ m.catatan }}</p><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#d{{ loop.index0 % 3 }}"/></svg></aside>
+  </div>
+  {% endfor %}
+
+  <div id="arsip-tambahan" class="arsip-tambahan"></div>
+
+  <div class="baris baris-tambah">
+    <button id="buka-form-momen" class="bingkai-tambah" type="button" aria-expanded="false" aria-controls="form-tambah-momen">
+      <span class="plus-ikon" aria-hidden="true">+</span>
+      <b>Tambah kenangan baru</b>
+      <small>Tersimpan otomatis di browser ini</small>
+    </button>
+    <button id="hapus-semua-tambahan" class="btn-sekunder hapus-semua-btn" type="button" hidden>
+      Hapus semua tambahan
+    </button>
+  </div>
+
+  <form id="form-tambah-momen" class="form-tambah-momen" hidden>
+    <h3>Catat momen tambahan</h3>
+    <label for="momen-judul">Judul</label>
+    <input id="momen-judul" type="text" placeholder="misal: Jajan malam di Braga" required>
+
+    <label for="momen-ket">Keterangan singkat</label>
+    <input id="momen-ket" type="text" placeholder="misal: Pulang ngampus kehujanan" required>
+
+    <label for="momen-stiker">Stiker</label>
+    <input id="momen-stiker" type="text" value="✨" maxlength="4">
+
+    <label for="momen-foto">Foto (opsional)</label>
+    <input id="momen-foto" type="file" accept="image/*">
+
+    <label for="momen-cerita">Ceritanya</label>
+    <textarea id="momen-cerita" rows="4" placeholder="Tulis cerita aslinya di sini..." required></textarea>
+
+    <label for="momen-catatan">Catatan pinggir</label>
+    <input id="momen-catatan" type="text" placeholder="misal: jangan lupa makan">
+
+    <div class="aksi-tambah">
+      <button type="submit">Simpan bingkai</button>
+      <button id="batal-form-momen" type="button" class="btn-sekunder">Tutup</button>
+    </div>
+  </form>
+</section>
+<section class="surat-terimakasih">
+  <h2>{{ d.terima_kasih.judul }}</h2>
+  <div class="kartu-surat">
+    {% for p in d.terima_kasih.paragraf %}
+    <p>{{ p }}</p>
+    {% endfor %}
+    <div class="ledger-traktir">
+      <p id="status-traktir">Catatan traktiran &amp; masakan Tata: <strong id="angka-traktir">7</strong>x</p>
+      <div class="aksi-traktir">
+        <button id="tambah-traktir" type="button">+1 Traktir/Masak</button>
+        <button id="cup-cup-btn" type="button" data-audio="{{ url_for('foto', nama='cup_cup.aac') }}">Cup cup cup</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="seksi-toples">
+  <div class="kartu-seksi kartu-toples">
+    <div id="stiker-vibe-toples" class="stiker-vibe" aria-hidden="true"></div>
+    <span class="stiker-pojok kiri" aria-hidden="true">🫙</span>
+    <span class="stiker-pojok kanan" aria-hidden="true">✨</span>
+    <h2>Toples harapan 2027</h2>
+    <p class="sub-seksi">Isinya doa-doa kecil buat kamu di tahun baru.</p>
+    <button id="toples" data-harapan='{{ d.harapan|tojson }}'>Coba tarik satu</button>
+    <p id="gulungan" aria-live="polite"></p>
+  </div>
+</section>
+<section class="seksi-ombak">
+  <div class="kartu-seksi kartu-ombak">
+    <span class="stiker-pojok kiri" aria-hidden="true">🌊</span>
+    <span class="stiker-pojok kanan" aria-hidden="true">🎀</span>
+    <h2>Cek ombak</h2>
+    <p>Senyum dikit nggak nih, princess?</p>
+    <div class="aksi-ombak">
+      <button id="iya">Iya, senyum</button>
+      <button id="nggak">Nggak tuh</button>
+    </div>
+    <p id="akhir" data-teks="{{ d.penutup }}" aria-live="polite"></p>
+  </div>
+  <div class="ombak-bawah" aria-hidden="true"></div>
+</section>
+{% endif %}
+</main>
+<div id="toast-kecil" class="toast-kecil" hidden aria-live="polite"></div>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

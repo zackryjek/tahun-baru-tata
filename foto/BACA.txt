@@ -1,0 +1,1 @@
+Foto dan video kenangan. Cerita tiap foto ada di data.json, bagian "cerita".
